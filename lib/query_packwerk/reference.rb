@@ -80,7 +80,7 @@ module QueryPackwerk
     def class_name
       @constant_name
     end
-    alias constant_name class_name
+    alias_method :constant_name, :class_name
 
     sig { override.returns(T::Array[String]) }
     def files
@@ -117,37 +117,37 @@ module QueryPackwerk
     def full_sources_in(file_name)
       line = @line
       column = @column
-      return @file_cache.get_full_sources(file_name: file_name, class_name: class_name) unless line && column
+      return @file_cache.get_full_sources(file_name:, class_name:) unless line && column
 
-      [@file_cache.get_full_source_at(file_name: file_name, line: line, column: column)].compact
+      [@file_cache.get_full_source_at(file_name:, line:, column:)].compact
     end
 
     QUERY_KEYS = T.let(
       {
         constant_name: lambda(&:class_name),
-        pack_name: ->(reference) { reference.producing_pack.name },
+        pack_name: -> (reference) { reference.producing_pack.name },
         file: lambda(&:file),
 
         # Which of the packs' rules the reference breaks, if any
         allowed: lambda(&:allowed?),
         violation_types: lambda(&:violation_types),
-        privacy: ->(reference) { reference.violation_types.include?('privacy') },
-        dependency: ->(reference) { reference.violation_types.include?('dependency') },
+        privacy: -> (reference) { reference.violation_types.include?("privacy") },
+        dependency: -> (reference) { reference.violation_types.include?("dependency") },
 
         # Which of those no package_todo.yml records
-        unrecorded: ->(reference) { reference.unrecorded_violation_types.any? },
+        unrecorded: -> (reference) { reference.unrecorded_violation_types.any? },
         unrecorded_violation_types: lambda(&:unrecorded_violation_types),
 
         # Which pack defines the constant, and which pack's code uses it
-        consuming_pack: ->(reference) { reference.consuming_pack.name },
-        producing_pack: ->(reference) { reference.producing_pack.name },
+        consuming_pack: -> (reference) { reference.consuming_pack.name },
+        producing_pack: -> (reference) { reference.producing_pack.name },
 
-        producing_owner: ->(reference) { reference.producing_pack.owner },
-        consuming_owner: ->(reference) { reference.consuming_pack.owner },
+        producing_owner: -> (reference) { reference.producing_pack.owner },
+        consuming_owner: -> (reference) { reference.consuming_pack.owner },
 
         # As for violations, "owner" is the producing pack's
-        owner: ->(reference) { reference.producing_pack.owner },
-        owned: ->(reference) { reference.producing_pack.owner != Packages::UNOWNED }
+        owner: -> (reference) { reference.producing_pack.owner },
+        owned: -> (reference) { reference.producing_pack.owner != Packages::UNOWNED },
       }.freeze,
       T::Hash[Symbol, T.proc.params(arg0: QueryPackwerk::Reference).returns(T.untyped)]
     )
@@ -159,7 +159,7 @@ module QueryPackwerk
 
     sig { returns(String) }
     def inspect
-      rules = allowed? ? 'allowed' : violation_types.join(', ')
+      rules = allowed? ? "allowed" : violation_types.join(", ")
       "#<#{self.class.name} #{consuming_pack.name} -> #{class_name} (#{rules}) at #{location}>"
     end
   end

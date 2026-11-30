@@ -55,7 +55,7 @@ module QueryPackwerk
 
     sig { returns(String) }
     def owner
-      config['owner'] || Packages::UNOWNED
+      config["owner"] || Packages::UNOWNED
     end
 
     sig { returns(Pathname) }
@@ -70,7 +70,7 @@ module QueryPackwerk
     def todos
       QueryPackwerk::Violations.where(consuming_pack: name)
     end
-    alias outgoing_violations todos
+    alias_method :outgoing_violations, :todos
 
     # Returns violations where this package is the producer (i.e., other packages
     # depend on this package). These are violations where other packages are
@@ -79,7 +79,7 @@ module QueryPackwerk
     def violations
       QueryPackwerk::Violations.where(producing_pack: name)
     end
-    alias incoming_violations violations
+    alias_method :incoming_violations, :violations
 
     # Returns references from other packages to this package's constants,
     # whether or not they break the packages' rules. These come from pks.
@@ -125,13 +125,13 @@ module QueryPackwerk
     end
     def deconstruct_keys(keys)
       all_values = {
-        name: name,
-        owner: owner,
+        name:,
+        owner:,
         owned: owner != Packages::UNOWNED,
         dependencies: dependency_names,
 
         # Used for future implementations of NestedPacks
-        parent_name: parent_name
+        parent_name:,
       }
 
       keys.nil? ? all_values : all_values.slice(*T.unsafe(keys))

@@ -21,7 +21,7 @@ module QueryPackwerk
 
       RULES = [
         RuleRewriter::AnonymizeKeywordArgumentsRule,
-        RuleRewriter::AnonymizeArgumentsRule
+        RuleRewriter::AnonymizeArgumentsRule,
       ].freeze
 
       def initialize(string, rules: RULES)
@@ -42,10 +42,10 @@ module QueryPackwerk
 
         @rewriter
           .process
-          .delete("\n").squeeze(' ') # ...and multiple spaces, probably indents from above
-          .gsub('( ', '(') # Remove paren spacing after previous
-          .gsub(' )', ')') # Remove paren spacing after previous
-          .gsub('. ', '.') # Remove suffix-dot spacing
+          .delete("\n").squeeze(" ") # ...and multiple spaces, probably indents from above
+          .gsub("( ", "(") # Remove paren spacing after previous
+          .gsub(" )", ")") # Remove paren spacing after previous
+          .gsub(". ", ".") # Remove suffix-dot spacing
       end
 
       private

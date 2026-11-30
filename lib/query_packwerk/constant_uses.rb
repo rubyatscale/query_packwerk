@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'coderay'
+require "coderay"
 
 module QueryPackwerk
   # The base of Violations and References, which are collections of ConstantUse
@@ -41,7 +41,7 @@ module QueryPackwerk
       sig { params(name: T.untyped).returns(T.untyped) }
       def qualify(name)
         case name
-        when String then name.start_with?('::') ? name : "::#{name}"
+        when String then name.start_with?("::") ? name : "::#{name}"
         when Array then name.map { |each_name| qualify(each_name) }
         else name
         end
@@ -82,7 +82,7 @@ module QueryPackwerk
       @original_collection.each(&:load_cache!)
 
       finish_time = Time.now - start_time
-      warn '', "AST cache loaded in #{finish_time}"
+      warn "", "AST cache loaded in #{finish_time}"
       @cache_loaded = true
     end
 
@@ -192,14 +192,14 @@ module QueryPackwerk
     sig { params(start_offset: Integer, end_offset: Integer).returns(String) }
     def sources_with_contexts_report(start_offset: 3, end_offset: 3)
       contexts = sources_with_contexts(start_offset:, end_offset:)
-      output = +''
+      output = +""
 
       contexts.each do |violated_constant, anonymized_sources|
-        heavy_underline = '=' * violated_constant.size
+        heavy_underline = "=" * violated_constant.size
         output << "#{violated_constant}\n#{heavy_underline}\n\n"
 
         anonymized_sources.each do |anonymized_source, full_contexts|
-          light_underline = '-' * anonymized_source.size
+          light_underline = "-" * anonymized_source.size
           output << "#{anonymized_source}\n#{light_underline}\n\n"
 
           full_contexts.each do |context|

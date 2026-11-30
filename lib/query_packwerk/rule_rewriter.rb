@@ -7,10 +7,10 @@ module QueryPackwerk
   # particularly for anonymizing method arguments and source patterns
   # to facilitate pattern-based violation analysis.
   class RuleRewriter
-    autoload :BaseRule, 'query_packwerk/rule_rewriter/base_rule'
-    autoload :RuleSetRewriter, 'query_packwerk/rule_rewriter/rule_set_rewriter'
-    autoload :AnonymizeArgumentsRule, 'query_packwerk/rule_rewriter/anonymize_arguments_rule'
-    autoload :AnonymizeKeywordArgumentsRule, 'query_packwerk/rule_rewriter/anonymize_keyword_arguments_rule'
+    autoload :BaseRule, "query_packwerk/rule_rewriter/base_rule"
+    autoload :RuleSetRewriter, "query_packwerk/rule_rewriter/rule_set_rewriter"
+    autoload :AnonymizeArgumentsRule, "query_packwerk/rule_rewriter/anonymize_arguments_rule"
+    autoload :AnonymizeKeywordArgumentsRule, "query_packwerk/rule_rewriter/anonymize_keyword_arguments_rule"
 
     extend T::Sig
 

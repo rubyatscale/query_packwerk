@@ -13,27 +13,33 @@ module QueryPackwerk
     abstract!
 
     ALL_CAPS = /\A[A-Z_]+\z/
-    RUNTIME_KEYS = %i[is_active_record is_constant].freeze
+    RUNTIME_KEYS = %i(is_active_record is_constant).freeze
 
     sig { abstract.returns(String) }
-    def class_name; end
+    def class_name
+    end
 
     sig { abstract.returns(T::Array[String]) }
-    def files; end
+    def files
+    end
 
     sig { abstract.returns(QueryPackwerk::Package) }
-    def producing_pack; end
+    def producing_pack
+    end
 
     sig { abstract.returns(QueryPackwerk::Package) }
-    def consuming_pack; end
+    def consuming_pack
+    end
 
     # The sources in one of the files, with the calls chained on each
     sig { abstract.params(file_name: String).returns(T::Array[RuboCop::AST::Node]) }
-    def full_sources_in(file_name); end
+    def full_sources_in(file_name)
+    end
 
     # The keys that where and pattern matching can ask for, with how to read each
     sig { abstract.returns(T::Hash[Symbol, T.proc.params(arg0: T.untyped).returns(T.untyped)]) }
-    def query_keys; end
+    def query_keys
+    end
 
     sig { params(file_cache: QueryPackwerk::FileCache).void }
     def initialize(file_cache:)
@@ -45,7 +51,7 @@ module QueryPackwerk
     def load_cache!(headers: false)
       return true if @cache_loaded
 
-      @file_cache.load!(*T.unsafe(files), headers: headers)
+      @file_cache.load!(*T.unsafe(files), headers:)
       @cache_loaded = true
     end
 
@@ -148,7 +154,7 @@ module QueryPackwerk
 
           location = "#{file_name}:#{s.loc.line} (L#{start_pos}..#{end_pos})"
           context = lines[(start_pos - 1)...end_pos]
-          full_context = unindent((context || ['']).join)
+          full_context = unindent((context || [""]).join)
 
           [@file_cache.anonymize_arguments(s.source), "> #{location}\n\n#{full_context}"]
         end
@@ -220,7 +226,7 @@ module QueryPackwerk
         value = @file_cache.set(
           :is_constant,
           key: class_name,
-          value: class_name.split('::').last&.match?(ALL_CAPS)
+          value: class_name.split("::").last&.match?(ALL_CAPS)
         )
 
         runtime_values[:is_constant] = value
@@ -235,7 +241,7 @@ module QueryPackwerk
     def unindent(string)
       # Multi-line match, this is intentional
       min_space = string.scan(/^\s*/).min_by(&:length)
-      string.gsub(/^#{min_space}/, '')
+      string.gsub(/^#{min_space}/, "")
     end
   end
 end

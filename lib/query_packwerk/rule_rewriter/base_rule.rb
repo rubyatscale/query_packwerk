@@ -12,7 +12,7 @@ module QueryPackwerk
 
       include RuboCop::AST::Traversal
 
-      ANONYMIZED = '_'
+      ANONYMIZED = "_"
 
       sig { params(rewriter: Parser::Source::TreeRewriter).void }
       def initialize(rewriter)

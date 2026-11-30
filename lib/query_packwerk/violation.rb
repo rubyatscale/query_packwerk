@@ -63,7 +63,7 @@ module QueryPackwerk
     # so its sources are wherever a file names the constant
     sig { override.params(file_name: String).returns(T::Array[RuboCop::AST::Node]) }
     def full_sources_in(file_name)
-      @file_cache.get_full_sources(file_name: file_name, class_name: class_name)
+      @file_cache.get_full_sources(file_name:, class_name:)
     end
 
     QUERY_KEYS = T.let(
@@ -73,22 +73,22 @@ module QueryPackwerk
 
         # Type related properties, including convenience boolean handlers
         type: lambda(&:type),
-        privacy: ->(violation) { violation.type == 'privacy' },
-        dependency: ->(violation) { violation.type == 'dependency' },
+        privacy: -> (violation) { violation.type == "privacy" },
+        dependency: -> (violation) { violation.type == "dependency" },
 
         # Reaching into which pack produced the violated constant, and
         # which consumes the violated constant.
-        consuming_pack: ->(violation) { violation.consuming_pack.name },
-        producing_pack: ->(violation) { violation.producing_pack.name },
+        consuming_pack: -> (violation) { violation.consuming_pack.name },
+        producing_pack: -> (violation) { violation.producing_pack.name },
 
         # Same, except for owners
-        producing_owner: ->(violation) { violation.producing_pack.owner },
-        consuming_owner: ->(violation) { violation.consuming_pack.owner },
+        producing_owner: -> (violation) { violation.producing_pack.owner },
+        consuming_owner: -> (violation) { violation.consuming_pack.owner },
 
         # So why is this "owner" implying producer? Because the
         # owner field of the violation is producer-oriented.
-        owner: ->(violation) { violation.producing_pack.owner },
-        owned: ->(violation) { violation.producing_pack.owner != Packages::UNOWNED }
+        owner: -> (violation) { violation.producing_pack.owner },
+        owned: -> (violation) { violation.producing_pack.owner != Packages::UNOWNED },
       }.freeze,
       T::Hash[Symbol, T.proc.params(arg0: QueryPackwerk::Violation).returns(T.untyped)]
     )

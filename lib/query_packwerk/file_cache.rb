@@ -45,10 +45,10 @@ module QueryPackwerk
         next if @file_ast_cache.key?(f)
 
         get_file_ast(f)
-        $stderr.print '.'
+        $stderr.print "."
       end
 
-      warn '', 'AST cache loaded' if headers
+      warn "", "AST cache loaded" if headers
     end
 
     sig { params(cache_name: Symbol, key: T.untyped, value: T.untyped).returns(T.untyped) }
@@ -73,17 +73,13 @@ module QueryPackwerk
 
         # The AST is also nil for source with no code, like a template that's only HTML.
         # `nil` stands in, as it has no constant or call that a reference's position could match.
-        source.ast || ast_from('nil')
+        source.ast || ast_from("nil")
       end
     end
 
     sig { params(file_name: String).returns(String) }
     def get_file(file_name)
-      @file_cache[file_name] ||= if (RUBY_FILE.match?(file_name) || ERB_FILE.match?(file_name)) && File.exist?(file_name)
-                                   File.read(file_name)
-                                 else
-                                   ''
-                                 end
+      @file_cache[file_name] ||= read_file(file_name)
     end
 
     # Get all occurrences of the violation's constant in a file
@@ -94,7 +90,7 @@ module QueryPackwerk
       return T.must(@file_const_cache[const_key]) if @file_const_cache.key?(const_key)
 
       absolute_const_node = ast_from(class_name)
-      relative_const_node = ast_from(class_name.delete_prefix('::'))
+      relative_const_node = ast_from(class_name.delete_prefix("::"))
 
       @file_const_cache[const_key] = get_file_ast(file_name).each_node.select do |node|
         # Not the `Foo` in `Foo::Bar`, which packwerk and pks count only as a use of `Foo::Bar`
@@ -112,8 +108,8 @@ module QueryPackwerk
       return T.must(@full_source_cache[const_key]) if @full_source_cache.key?(const_key)
 
       @full_source_cache[const_key] = get_all_const_occurrences(
-        file_name: file_name,
-        class_name: class_name
+        file_name:,
+        class_name:
       ).map do |node|
         get_full_receiver_chain(node)
       end
@@ -143,8 +139,8 @@ module QueryPackwerk
     sig { params(source: String).returns(String) }
     def anonymize_arguments(source)
       @anonymized_args_cache[source] ||= RuleRewriter
-                                         .rewrite(source)
-                                         .delete("\n").squeeze(' ').delete_prefix('::')
+        .rewrite(source)
+        .delete("\n").squeeze(" ").delete_prefix("::")
     end
 
     private
@@ -153,6 +149,15 @@ module QueryPackwerk
     sig { params(file_name: String).returns(T::Hash[Integer, T::Array[RuboCop::AST::Node]]) }
     def nodes_by_line(file_name)
       @line_cache[file_name] ||= get_file_ast(file_name).each_node(:const, :send).group_by { |node| node.loc.line }
+    end
+
+    sig { params(file_name: String).returns(String) }
+    def read_file(file_name)
+      if (RUBY_FILE.match?(file_name) || ERB_FILE.match?(file_name)) && File.exist?(file_name)
+        File.read(file_name)
+      else
+        ""
+      end
     end
 
     # Blanks out everything in an ERB template except its Ruby code, so line numbers still match the template

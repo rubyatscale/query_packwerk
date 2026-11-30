@@ -1,10 +1,10 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'sorbet-runtime'
-require 'herb'
-require 'parse_packwerk'
-require 'rubocop'
+require "sorbet-runtime"
+require "herb"
+require "parse_packwerk"
+require "rubocop"
 
 # QueryPackwerk is a tool for querying Packwerk violations.
 #
@@ -14,21 +14,21 @@ require 'rubocop'
 #
 # See also: https://github.com/rubyatscale/parse_packwerk
 module QueryPackwerk
-  autoload :Console, 'query_packwerk/console'
-  autoload :ConsoleHelpers, 'query_packwerk/console_helpers'
-  autoload :QueryInterface, 'query_packwerk/query_interface'
-  autoload :ConstantUse, 'query_packwerk/constant_use'
-  autoload :ConstantUses, 'query_packwerk/constant_uses'
-  autoload :Violations, 'query_packwerk/violations'
-  autoload :Violation, 'query_packwerk/violation'
-  autoload :References, 'query_packwerk/references'
-  autoload :Reference, 'query_packwerk/reference'
-  autoload :Pks, 'query_packwerk/pks'
-  autoload :Packages, 'query_packwerk/packages'
-  autoload :Package, 'query_packwerk/package'
-  autoload :RuleRewriter, 'query_packwerk/rule_rewriter'
-  autoload :FileCache, 'query_packwerk/file_cache'
-  autoload :Version, 'query_packwerk/version'
+  autoload :Console, "query_packwerk/console"
+  autoload :ConsoleHelpers, "query_packwerk/console_helpers"
+  autoload :QueryInterface, "query_packwerk/query_interface"
+  autoload :ConstantUse, "query_packwerk/constant_use"
+  autoload :ConstantUses, "query_packwerk/constant_uses"
+  autoload :Violations, "query_packwerk/violations"
+  autoload :Violation, "query_packwerk/violation"
+  autoload :References, "query_packwerk/references"
+  autoload :Reference, "query_packwerk/reference"
+  autoload :Pks, "query_packwerk/pks"
+  autoload :Packages, "query_packwerk/packages"
+  autoload :Package, "query_packwerk/package"
+  autoload :RuleRewriter, "query_packwerk/rule_rewriter"
+  autoload :FileCache, "query_packwerk/file_cache"
+  autoload :Version, "query_packwerk/version"
 
   extend T::Sig
 
@@ -62,7 +62,7 @@ module QueryPackwerk
   # Get how often the violations occurred
   sig { params(pack_name: String, threshold: Integer).returns(T::Hash[String, T::Hash[String, Integer]]) }
   def violation_counts_for(pack_name, threshold: 0)
-    violations_for(pack_name).source_counts(threshold: threshold)
+    violations_for(pack_name).source_counts(threshold:)
   end
 
   # Get the 'shape' of all violations (how other packages access this package)
@@ -74,13 +74,13 @@ module QueryPackwerk
   # Get how often each 'shape' of violation occurs (counts of how other packages access this package)
   sig { params(pack_name: String, threshold: Integer).returns(T::Hash[String, T::Hash[String, Integer]]) }
   def anonymous_violation_counts_for(pack_name, threshold: 0)
-    violations_for(pack_name).anonymous_source_counts(threshold: threshold)
+    violations_for(pack_name).anonymous_source_counts(threshold:)
   end
 
   # Get which packages consume code from this package (who depends on this package)
   sig { params(pack_name: String, threshold: Integer).returns(T::Hash[String, Integer]) }
   def consumers(pack_name, threshold: 0)
-    violations_for(pack_name).consumers(threshold: threshold)
+    violations_for(pack_name).consumers(threshold:)
   end
 
   # Get all references from other packages to this package's constants, whether

@@ -1,8 +1,8 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'irb'
-require 'irb/completion'
+require "irb"
+require "irb/completion"
 
 module QueryPackwerk
   # Console for QueryPackwerk
@@ -18,23 +18,23 @@ module QueryPackwerk
         # https://github.com/cucumber/aruba/blob/main/lib/aruba/console.rb
         ARGV.clear
 
-        require 'irb'
+        require "irb"
         IRB.setup nil
 
-        IRB.conf[:IRB_NAME] = 'query_packwerk'
+        IRB.conf[:IRB_NAME] = "query_packwerk"
 
         IRB.conf[:PROMPT] = {}
         IRB.conf[:PROMPT][:QUERY_PACKWERK] = {
-          PROMPT_I: '%N:%03n:%i> ',
-          PROMPT_S: '%N:%03n:%i%l ',
-          PROMPT_C: '%N:%03n:%i* ',
-          RETURN: "# => %s\n"
+          PROMPT_I: "%N:%03n:%i> ",
+          PROMPT_S: "%N:%03n:%i%l ",
+          PROMPT_C: "%N:%03n:%i* ",
+          RETURN: "# => %s\n",
         }
         IRB.conf[:PROMPT_MODE] = :QUERY_PACKWERK
 
         IRB.conf[:RC] = false
 
-        require 'irb/completion'
+        require "irb/completion"
         IRB.conf[:READLINE] = true
         IRB.conf[:SAVE_HISTORY] = 1000
         IRB.conf[:HISTORY_FILE] = "#{directory}/.query_packwerk_history"
@@ -51,7 +51,7 @@ module QueryPackwerk
 
         context_instance.welcome
 
-        trap('SIGINT') do
+        trap("SIGINT") do
           irb.signal_handle
         end
 
