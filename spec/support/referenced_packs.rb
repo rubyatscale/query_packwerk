@@ -5,7 +5,7 @@
 # lists: allowed or not, recorded in a package_todo.yml or not, by a relative
 # name, through an association, in ERB, after multibyte characters, and to a
 # pack without an owner.
-RSpec.shared_context 'referenced packs' do
+RSpec.shared_context "referenced packs" do
   # QueryPackwerk keeps the packs it finds, so it'd keep these from, or for,
   # specs that write other packs
   around do |example|
@@ -16,35 +16,35 @@ RSpec.shared_context 'referenced packs' do
   end
 
   before do
-    write_file('packwerk.yml', "cache: false\n")
-    write_package_yml('.', enforce_privacy: false, enforce_dependencies: false)
-    write_package_yml('packs/honey_production', config: { 'owner' => 'Honey' })
-    write_package_yml('packs/hive_dashboard', dependencies: ['packs/honey_production'])
-    write_package_yml('packs/apiary_reports')
+    write_file("packwerk.yml", "cache: false\n")
+    write_package_yml(".", enforce_privacy: false, enforce_dependencies: false)
+    write_package_yml("packs/honey_production", config: { "owner" => "Honey" })
+    write_package_yml("packs/hive_dashboard", dependencies: ["packs/honey_production"])
+    write_package_yml("packs/apiary_reports")
 
     write_package_todo(
-      pack_name: 'packs/hive_dashboard',
+      pack_name: "packs/hive_dashboard",
       references: {
-        'packs/honey_production' => {
-          '::HoneyProductionNectar' => {
-            'violations' => ['privacy'],
-            'files' => [
-              'packs/hive_dashboard/app/services/beekeeping/apiary_status.rb',
-              'packs/hive_dashboard/app/views/apiaries/show.html.erb'
-            ]
-          }
-        }
+        "packs/honey_production" => {
+          "::HoneyProductionNectar" => {
+            "violations" => ["privacy"],
+            "files" => [
+              "packs/hive_dashboard/app/services/beekeeping/apiary_status.rb",
+              "packs/hive_dashboard/app/views/apiaries/show.html.erb",
+            ],
+          },
+        },
       }
     )
     write_package_todo(
-      pack_name: 'packs/apiary_reports',
+      pack_name: "packs/apiary_reports",
       references: {
-        'packs/honey_production' => {
-          '::HoneyProductionNectar' => {
-            'violations' => ['dependency'],
-            'files' => ['packs/apiary_reports/app/services/apiary_report.rb']
-          }
-        }
+        "packs/honey_production" => {
+          "::HoneyProductionNectar" => {
+            "violations" => ["dependency"],
+            "files" => ["packs/apiary_reports/app/services/apiary_report.rb"],
+          },
+        },
       }
     )
 
@@ -53,24 +53,24 @@ RSpec.shared_context 'referenced packs' do
 
   let(:app_files) do
     {
-      'packs/honey_production/app/models/honey_production_nectar.rb' => <<~RUBY,
+      "packs/honey_production/app/models/honey_production_nectar.rb" => <<~RUBY,
         class HoneyProductionNectar < ApplicationRecord
         end
       RUBY
-      'packs/honey_production/app/models/beekeeping/nectar_source.rb' => <<~RUBY,
+      "packs/honey_production/app/models/beekeeping/nectar_source.rb" => <<~RUBY,
         module Beekeeping
           class NectarSource < ApplicationRecord
           end
         end
       RUBY
-      'packs/honey_production/app/public/beekeeping/nectars.rb' => <<~RUBY,
+      "packs/honey_production/app/public/beekeeping/nectars.rb" => <<~RUBY,
         module Beekeeping
           module Nectars
             def self.status_for(apiary_id:); end
           end
         end
       RUBY
-      'packs/hive_dashboard/app/services/beekeeping/apiary_status.rb' => <<~RUBY,
+      "packs/hive_dashboard/app/services/beekeeping/apiary_status.rb" => <<~RUBY,
         module Beekeeping
           class ApiaryStatus
             def nectar
@@ -87,33 +87,33 @@ RSpec.shared_context 'referenced packs' do
           end
         end
       RUBY
-      'packs/hive_dashboard/app/models/hive.rb' => <<~RUBY,
+      "packs/hive_dashboard/app/models/hive.rb" => <<~RUBY,
         class Hive < ApplicationRecord
           has_many :honey_production_nectars, dependent: :destroy
         end
       RUBY
-      'packs/hive_dashboard/app/services/report_link.rb' => <<~RUBY,
+      "packs/hive_dashboard/app/services/report_link.rb" => <<~RUBY,
         class ReportLink
           def card = ApiaryReportCard.new
         end
       RUBY
-      'packs/hive_dashboard/app/views/apiaries/show.html.erb' => <<~ERB,
+      "packs/hive_dashboard/app/views/apiaries/show.html.erb" => <<~ERB,
         <% if HoneyProductionNectar.as_of_now.exists?(apiary_id: @apiary.id) %>
           <p><%= HoneyProductionNectar.as_of_now.find_by(apiary_id: @apiary.id).volume %></p>
         <% end %>
       ERB
-      'packs/apiary_reports/app/services/apiary_report.rb' => <<~'RUBY',
+      "packs/apiary_reports/app/services/apiary_report.rb" => <<~'RUBY',
         class ApiaryReport
           def nectar_count = HoneyProductionNectar.count
 
           def title = "Récolte 🍯 #{HoneyProductionNectar.model_name.human}"
         end
       RUBY
-      'packs/apiary_reports/app/public/apiary_report_card.rb' => <<~RUBY,
+      "packs/apiary_reports/app/public/apiary_report_card.rb" => <<~RUBY,
         class ApiaryReportCard
         end
       RUBY
-      'app/services/apiary_summary.rb' => <<~RUBY
+      "app/services/apiary_summary.rb" => <<~RUBY,
         class ApiarySummary
           def status = Beekeeping::Nectars.status_for(apiary_id: 1)
         end
@@ -124,7 +124,7 @@ RSpec.shared_context 'referenced packs' do
   # What `pks list-references` prints for the app. spec/query_packwerk/pks_spec.rb
   # checks this against pks itself, when it's installed.
   let(:listed_references) do
-    JSON.parse(<<~JSON).fetch('references')
+    JSON.parse(<<~JSON).fetch("references")
       {
         "references": [
           {"file": "app/services/apiary_summary.rb", "line": 2, "column": 15, "constant_name": "::Beekeeping::Nectars", "referencing_pack_name": ".", "defining_pack_name": "packs/honey_production", "violations": []},
@@ -143,8 +143,8 @@ RSpec.shared_context 'referenced packs' do
 end
 
 # Stands in for pks, with what it lists for the referenced packs
-RSpec.shared_context 'listed references' do
-  include_context 'referenced packs'
+RSpec.shared_context "listed references" do
+  include_context "referenced packs"
 
   before do
     allow(QueryPackwerk::Pks).to receive(:list_references).and_return(listed_references)

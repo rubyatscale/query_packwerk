@@ -7,18 +7,18 @@ module QueryPackwerk
       extend T::Sig
 
       # Arguments prefixed with a sigil like `*arg` and `&fn`
-      SIGIL_ARGS = %i[splat block_pass].freeze
+      SIGIL_ARGS = %i(splat block_pass).freeze
 
       sig { override.params(node: RuboCop::AST::Node).void }
       def on_send(node)
         return unless node.arguments?
 
         node.arguments.reject(&:hash_type?).each do |arg|
-          arg_node = if SIGIL_ARGS.include?(arg.type)
-                       arg.children.first
-                     else
-                       arg
-                     end
+          if SIGIL_ARGS.include?(arg.type)
+            arg_node = arg.children.first
+          else
+            arg_node = arg
+          end
 
           # Just in case we get strangely shaped nodes
           next unless arg_node.respond_to?(:loc)

@@ -2,28 +2,34 @@
 # frozen_string_literal: true
 
 module PackHelpers
-  def write_package_yml(name, enforce_privacy: true, enforce_dependencies: true, dependencies: [], owner: nil,
-                        config: {})
+  def write_package_yml(
+    name,
+    enforce_privacy: true,
+    enforce_dependencies: true,
+    dependencies: [],
+    owner: nil,
+    config: {}
+  )
     package_config = {
-      'dependencies' => dependencies,
-      'enforce_privacy' => enforce_privacy,
-      'enforce_dependencies' => enforce_dependencies,
-      'metadata' => { 'owner' => owner }
+      "dependencies" => dependencies,
+      "enforce_privacy" => enforce_privacy,
+      "enforce_dependencies" => enforce_dependencies,
+      "metadata" => { "owner" => owner },
     }
 
     package_config = package_config.merge(config)
-    package_config.delete('enforce_privacy') if enforce_privacy.nil?
+    package_config.delete("enforce_privacy") if enforce_privacy.nil?
 
     write_pack(name, package_config)
   end
 
   def write_pack_with_violations(pack_name:, violations:)
     write_package_yml(pack_name)
-    write_violations(pack_name: pack_name, violations: violations)
+    write_violations(pack_name:, violations:)
   end
 
   def write_violations(pack_name:, violations:)
-    expected_violation_keys = %i[class_name files to_package_name type]
+    expected_violation_keys = %i(class_name files to_package_name type)
 
     package_todo = Hash.new do |references, violated_pack_name|
       references[violated_pack_name] = Hash.new do |constants_violated, constant_name|
@@ -40,12 +46,12 @@ module PackHelpers
       constant_name, files, pack_name, type = violation.slice(:class_name, :files, :to_package_name, :type).values
 
       package_todo[pack_name][constant_name].merge!(
-        'files' => files,
-        'violations' => [type]
+        "files" => files,
+        "violations" => [type]
       ) { |_k, old, current| (old + current).uniq }
     end
 
-    write_package_todo(pack_name: pack_name, references: package_todo)
+    write_package_todo(pack_name:, references: package_todo)
   end
 
   # packs/authorization:

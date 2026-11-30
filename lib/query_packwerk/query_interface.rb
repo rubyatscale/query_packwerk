@@ -47,7 +47,7 @@ module QueryPackwerk
       original_collection.size
     end
 
-    alias length size
+    alias_method :length, :size
 
     # Not an alias of size, so that an item or a block counts what it matches, as in Enumerable
     sig do
@@ -207,7 +207,7 @@ module QueryPackwerk
         new_nested_counts[key].merge!(values) { |_k, a, b| a + b }
       end
 
-      threshold_drop(nested_counts, threshold: threshold)
+      threshold_drop(nested_counts, threshold:)
     end
 
     sig do
@@ -267,7 +267,7 @@ module QueryPackwerk
     end
     def threshold_drop(hash, threshold: 0)
       hash
-        .transform_values { |vs| threshold_filter_sort(vs, threshold: threshold) }
+        .transform_values { |vs| threshold_filter_sort(vs, threshold:) }
         .reject { |_k, vs| vs.empty? }
     end
 

@@ -24,28 +24,28 @@ module QueryPackwerk
 
         file_cache = QueryPackwerk::FileCache.new
         packages = T.let({}, T::Hash[String, QueryPackwerk::Package])
-        pack = ->(name) { packages[name] ||= package(name) }
+        pack = -> (name) { packages[name] ||= package(name) }
 
         references = Pks.list_references.map do |reference|
           QueryPackwerk::Reference.new(
-            constant_name: reference.fetch('constant_name'),
-            file: reference.fetch('file'),
-            line: reference.fetch('line'),
-            column: reference.fetch('column'),
-            producing_pack: pack.call(reference.fetch('defining_pack_name')),
-            consuming_pack: pack.call(reference.fetch('referencing_pack_name')),
-            violations: reference.fetch('violations').map do |violation|
+            constant_name: reference.fetch("constant_name"),
+            file: reference.fetch("file"),
+            line: reference.fetch("line"),
+            column: reference.fetch("column"),
+            producing_pack: pack.call(reference.fetch("defining_pack_name")),
+            consuming_pack: pack.call(reference.fetch("referencing_pack_name")),
+            violations: reference.fetch("violations").map do |violation|
               QueryPackwerk::Reference::Violation.new(
-                type: violation.fetch('violation_type'),
-                strict: violation.fetch('strict'),
-                recorded: violation.fetch('recorded')
+                type: violation.fetch("violation_type"),
+                strict: violation.fetch("strict"),
+                recorded: violation.fetch("recorded")
               )
             end,
-            file_cache: file_cache
+            file_cache:
           )
         end
 
-        @all = QueryPackwerk::References.new(references, file_cache: file_cache)
+        @all = QueryPackwerk::References.new(references, file_cache:)
       end
 
       # Wrap the interface `where` with this type
@@ -75,7 +75,7 @@ module QueryPackwerk
         original_package = ParsePackwerk.find(name) || (ParsePackwerk::Package.from(yml) if yml.file?)
         raise Pks::Error, "pks lists references from or to #{name}, which has no package.yml" unless original_package
 
-        QueryPackwerk::Package.new(original_package: original_package)
+        QueryPackwerk::Package.new(original_package:)
       end
     end
   end

@@ -8,7 +8,7 @@ module QueryPackwerk
 
     sig { returns(String) }
     def inspect
-      'query_packwerk console'
+      "query_packwerk console"
     end
 
     sig { returns(NilClass) } # returning nil is less ugly in the console.
@@ -21,19 +21,19 @@ module QueryPackwerk
     sig { params(type: T.nilable(T.any(String, Symbol))).returns(NilClass) }
     def help(type = nil)
       case type.to_s.downcase
-      when 'violation'
+      when "violation"
         help_violation
-      when 'violations'
+      when "violations"
         help_violations
-      when 'reference'
+      when "reference"
         help_reference
-      when 'references'
+      when "references"
         help_references
-      when 'package'
+      when "package"
         help_package
-      when 'packages'
+      when "packages"
         help_packages
-      when '', 'help'
+      when "", "help"
         help_help
       else
         puts "Unknown help topic: #{type}\n"

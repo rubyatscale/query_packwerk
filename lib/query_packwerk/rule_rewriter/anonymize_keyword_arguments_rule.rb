@@ -12,11 +12,12 @@ module QueryPackwerk
 
         node.arguments.select(&:hash_type?).each do |hash_node|
           hash_node.children.each do |pair|
-            _keyword_node, value_node = if pair.kwsplat_type?
-                                          [nil, pair.children.first]
-                                        else
-                                          pair.children
-                                        end
+            if pair.kwsplat_type?
+              _keyword_node = nil
+              value_node = pair.children.first
+            else
+              _keyword_node, value_node = pair.children
+            end
 
             # Just in case we get strangely shaped nodes
             next unless value_node.respond_to?(:loc)
